@@ -1,15 +1,11 @@
 #include "../wupper.h"
-#include <array>
-#include <chrono>
 #include <csignal>
 #include <cstdio>
-#include <iostream>
 #include <stdexcept>
 #include <sys/mman.h>
 
 #define MAX_TRANSFER 2084065280UL
 #define REGION_SIZE 4096
-#define NUM_BUFFERS 2
 int32_t read_region(void *region, uint64_t offset, uint64_t length);
 void sig_int_handler(int);
 
@@ -34,45 +30,18 @@ int main(int argc, char **argv)
         Wupper xupp3r = Wupper(argv[1], std::stoi(argv[2]));
 
         // Initialize regions to receive data
-        size_t transfer_size = REGION_SIZE / NUM_BUFFERS;
-        std::array<DataBuffer, NUM_BUFFERS> bufs;
-        for (int i = 0; i < NUM_BUFFERS; i++) {
-            bufs[i].realloc_buffer(transfer_size, PROT_READ | PROT_WRITE);
-            bufs[i].iova = 0x1000;
-        }
+        size_t transfer_size = REGION_SIZE;
+        DataBuffer buf;
+        buf.realloc_buffer(transfer_size, PROT_READ | PROT_WRITE);
+        buf.iova = 0x1000;
 
-        // Application loop
-        int num_cycles = 2;
-
-        // Variables to track DMA wrap around
-        bool even_dma, current_even_dma;
-
-        // Variables to measure performance
-        std::chrono::time_point<std::chrono::high_resolution_clock> start, stop;
-
-        for (int i = 0; i < num_cycles; i++) {
-            // Map buffer
-            start = std::chrono::high_resolution_clock::now();
-            xupp3r.interface.dma_map_buffer(bufs[i % NUM_BUFFERS]);
-            stop = std::chrono::high_resolution_clock::now();
-
-            if (i == 0)
-                // Start endless DMA
-                xupp3r.dma_to_host(transfer_size, (unsigned long)bufs[0].iova,
-                    DMA_DESC_0, true);
-
-            // Wait for wrap around
-            even_dma = xupp3r.dma_get_even_addr(DMA_DESC_0);
-            current_even_dma = even_dma;
-            while (even_dma == current_even_dma) {
-                std::cout << "DMA current addr = "
-                          << xupp3r.dma_get_current_addr(DMA_DESC_0) << '\n';
-
-                xupp3r.dma_update_read_ptr(DMA_DESC_0);
-                current_even_dma = xupp3r.dma_get_even_addr(DMA_DESC_0);
-                std::cout << "even_dma = " << current_even_dma << '\n';
-            }
-        }
+        xupp3r.interface.dma_map_buffer(buf);
+        xupp3r.dma_to_host(
+            transfer_size, (unsigned long)buf.iova, DMA_DESC_0, true);
+        printf("DMA current addr %lu\n", xupp3r.dma_get_current_addr(DMA_DESC_0));
+        read_region((void *)buf.vaddr, 0, REGION_SIZE + 0x10);
+        xupp3r.dma_update_read_ptr(DMA_DESC_0);
+        read_region((void *)buf.vaddr, 0, REGION_SIZE + 0x10);
     } catch (std::runtime_error &e) {
         std::perror(e.what());
         exit(1);
