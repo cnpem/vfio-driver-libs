@@ -1,11 +1,15 @@
 #include "../wupper.h"
 #include <csignal>
 #include <cstdio>
+#include <cstring>
 #include <stdexcept>
+#include <sys/epoll.h>
+#include <sys/eventfd.h>
 #include <sys/mman.h>
 
 #define MAX_TRANSFER 2084065280UL
 #define REGION_SIZE 4096
+#define IRQ_ID 0
 int32_t read_region(void *region, uint64_t offset, uint64_t length);
 void sig_int_handler(int);
 
@@ -35,13 +39,51 @@ int main(int argc, char **argv)
         buf.realloc_buffer(transfer_size, PROT_READ | PROT_WRITE);
         buf.iova = 0x1000;
 
+        // Initialize interrupt to signal data transfer
+        printf("IRQ ID: %d\n", IRQ_ID);
+        xupp3r.enable_irq(IRQ_ID);
+
+        // Setup for epoll
+        struct epoll_event ev, ev_ret;
+        int epollfd;
+
+        epollfd = epoll_create1(EPOLL_CLOEXEC);
+        if (epollfd == -1)
+            throw std::runtime_error(
+                "epoll_create1(): Error opening epoll instance");
+
+        ev.data.fd = xupp3r.interface.efds[IRQ_ID];
+        ev.events = EPOLLIN;
+        if (epoll_ctl(
+                epollfd, EPOLL_CTL_ADD, xupp3r.interface.efds[IRQ_ID], &ev)
+            == -1)
+            throw std::runtime_error(
+                "epoll_ctl(): Error adding fd to interest list");
+
+        // Test data transfer
         xupp3r.interface.dma_map_buffer(buf);
         xupp3r.dma_to_host(
             transfer_size, (unsigned long)buf.iova, DMA_DESC_0, true);
+
+        int ret;
+        eventfd_t efd;
+        ret = epoll_wait(epollfd, &ev_ret, 1, 1000);
+        if (ret < 0)
+            throw std::runtime_error("select(): Error reading eventfd");
+        else if (ret)
+            if (read(xupp3r.interface.efds[IRQ_ID], &efd, sizeof(unsigned long))
+                < 0)
+                throw std::runtime_error("read(): Error reading eventfd;");
+            else {
+                printf(
+                    "Interrupt correctly captured!\n efd counter: %lu\n", efd);
+                printf("Returned event struct:\n data_fd: %d\n events: %04x\n",
+                    ev_ret.data.fd, ev_ret.events);
+            }
+        else
+            printf("Interrupt test timeout\n");
+
         printf("DMA current addr %lu\n", xupp3r.dma_get_current_addr(DMA_DESC_0));
-        read_region((void *)buf.vaddr, 0, REGION_SIZE + 0x10);
-        xupp3r.dma_update_read_ptr(DMA_DESC_0);
-        read_region((void *)buf.vaddr, 0, REGION_SIZE + 0x10);
     } catch (std::runtime_error &e) {
         std::perror(e.what());
         exit(1);
