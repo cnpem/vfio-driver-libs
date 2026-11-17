@@ -73,8 +73,17 @@ void Wupper::dma_to_host(
     dma_desc.read = 0;
     dma_desc.wrap_around = wrap_around;
 
-    if (wrap_around)
+    if (wrap_around) {
         dma_desc.read_ptr = dst;
+
+        volatile dma_status_t &dma_status
+            = bar0_regs->DMA_DESC_STATUS[dma_index];
+        if (dma_status.even_addr_dma == dma_status.even_addr_pc) {
+            // Make even_pc unequal to even_dma or endless dma won't start
+            --dma_desc.read_ptr;
+            ++dma_desc.read_ptr;
+        }
+    }
 
     // Address 0x0400 - DMA_DESC_ENABLE
     bar0_regs->DMA_DESC_ENABLE |= 0x1 << dma_index;
