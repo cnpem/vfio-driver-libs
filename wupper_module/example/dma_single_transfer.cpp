@@ -1,6 +1,8 @@
 #include "../wupper.h"
 #include <stdexcept>
 #include <sys/mman.h>
+#include <chrono>
+#include <iostream>
 
 #define MAX_TRANSFER 2084065280UL
 int32_t read_region(void *region, uint64_t offset, uint64_t length);
@@ -25,8 +27,17 @@ int main(int argc, char **argv)
         xupp3r.interface.dma_map_buffer(buffer);
 
         // Do DMA transfer
+        std::cout << "Beggining one-shot DMA transfer...\n";
         xupp3r.dma_to_host(transfer_size, buffer.iova, DMA_DESC_0, false);
+        auto start = std::chrono::high_resolution_clock::now();
         while (!xupp3r.dma_is_done(DMA_DESC_0)); // Wait for conclusion
+        auto stop = std::chrono::high_resolution_clock::now();
+
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start);
+
+        std::cout << "Time spent: "
+                  << duration.count()
+                  << " ms\n";
 
         // Read BAR0
         // The registers are 16 bytes long, so add 0x10 to the end address
