@@ -14,7 +14,9 @@ The repository is divided in three parts:
 - **Example applications:** Applications testing basic features of the device
   modules.
 
-## VFIO bind
+## Requirements
+
+### VFIO bind
 
 In order to use this library, firstly the device needs to be bound to the
 `vfio-pci` module. 
