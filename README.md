@@ -23,6 +23,22 @@ repository:
 
 [vfio-pci-bind](https://github.com/andre-richter/vfio-pci-bind/tree/master)
 
+### Locked memory limits
+
+Mapping host memory to a device for DMA requires locking it (since such
+transfers can't take advantage of mechanisms such as page faults). Therefore,
+it is necessary to have an adequate memory lock limit for a process that's
+going to perform DMA transfers, especially considering that in many places the
+default limit is 8MiB.
+
+Since Wupper is a device with a 32-bit interface, it might make sense to set
+the memory lock limit to 4GiB (though we haven't been able to map more than
+2GiB with it). Of course, if an application needs to lock additional memory,
+the value can be increased.
+
+The limit in KiB can be queried with `ulimit -l`. It can be configured
+permanently in `/etc/security/limits.conf` or `/etc/security/limits.d/`.
+
 ## Usage
 
 The example applications come with a Meson build system.
