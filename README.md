@@ -63,6 +63,14 @@ The application executables are built inside `<builddir>`.
 
 ### Wupper module
 
+In the following examples, "DBDF" stands for "Domain:Bus:Device:Function" and it
+refers to the notation used to describe PCI devices. On Linux, use the following
+command to find out a device DBDF and its IOMMU group ID:
+
+```
+$ lspci -Dv
+```
+
 | Example application | Description | Expected arguments |
 |---------------------|-------------|--------------------|
 | setup_test | Prints information of the device and BAR0 acquired through ioctl to test the functionality of the VFIO interface | `<Device DBDF> <IOMMU group ID>` |
