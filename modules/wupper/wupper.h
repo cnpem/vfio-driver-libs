@@ -37,7 +37,7 @@
  * and attribution notice above                                    *
  ******************************************************************/
 
-#include "../vfio_uapi.h"
+#include "../../vfio/vfio_uapi.h"
 #include "register_map.h"
 #include <cstdint>
 #include <cstring>
