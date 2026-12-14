@@ -84,9 +84,7 @@ void VFIO::check_group_viability()
 
 void VFIO::check_cache_coherence()
 {
-    if (!ioctl(container, VFIO_CHECK_EXTENSION, VFIO_DMA_CC_IOMMU))
-        throw std::runtime_error(
-            "Cache coherence mechanisms unsupported by IOMMU");
+    cache_coherence = (bool)ioctl(container, VFIO_CHECK_EXTENSION, VFIO_DMA_CC_IOMMU);
 }
 
 void VFIO::get_device_info(vfio_device_info &dev_info)

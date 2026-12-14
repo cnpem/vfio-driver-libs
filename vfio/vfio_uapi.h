@@ -25,6 +25,9 @@ public:
     // IRQ related properties
     std::vector<int> efds; // eventfd's
 
+    // Extension properties
+    bool cache_coherence;
+
     // VFIO user interface setup methods
     //
     /**
