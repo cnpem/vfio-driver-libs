@@ -1,4 +1,4 @@
-#include "../wupper.h"
+#include "../../modules/wupper/wupper.h"
 #include <stdexcept>
 
 int main(int argc, char **argv)
