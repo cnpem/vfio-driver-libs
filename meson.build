@@ -1,4 +1,4 @@
-project('vfio_test', 'cpp')
+project('vfio_driver_libs', 'cpp')
 
 # Define VFIO library
 vfio = static_library('vfio', ['vfio/vfio_uapi.cpp', 'vfio/data_buffer.cpp'], include_directories: 'vfio')
