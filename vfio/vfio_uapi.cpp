@@ -21,9 +21,9 @@ VFIO::VFIO(const std::string &device_name, int32_t iommu_group_id)
 
     check_group_viability();
 
-    check_cache_coherence();
-
     set_group_to_container();
+
+    check_cache_coherence();
 
     set_iommu_type();
 
