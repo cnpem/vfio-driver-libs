@@ -2,14 +2,17 @@
 
 ## Directory hierarchy
 
-The repository root contains the library that implements the VFIO interface and
-an auxiliary class DataBuffer that the user is supposed to use to manage its
-memory buffers.
+The repository is divided in three parts:
 
-This library is expected to be used to develop userspace drivers with DMA
-capability for devices. These drivers are implemented in subdirectories as
-modules that call the VFIO library. Inside the modules there is a subdirectory
-with example applications for operation of the device.
+- **VFIO interface:** Library that implements the VFIO interface and an
+  auxiliary class DataBuffer that the user is supposed to use to manage its
+  memory buffers.
+
+- **Device modules:** Implementations of userspace device drivers with DMA
+  capability that use the VFIO interface.
+
+- **Example applications:** Applications testing basic features of the device
+  modules.
 
 ## Requirements
 
@@ -43,8 +46,8 @@ permanently in `/etc/security/limits.conf` or `/etc/security/limits.d/`.
 
 The example applications come with a Meson build system.
 
-On the `example` subdir, you will find a `meson.build` file. To build the
-applications run the following commands:
+On the top level, you will find a `meson.build` file. To build the applications
+run the following commands:
 
 - Set up the build directory with arbitrary name
    ```
@@ -78,8 +81,7 @@ $ lspci -Dv
 # License
 
 All sources are licensed under LGPLv3 included on [LICENSE](LICENSE), except for
-the files wupper_module/wupper.cpp, wupper_module/wupper.h,
-wupper_module/register_map.h that are derivative work (adapted from
+the files on modules/wupper that are derivative work (adapted from
 [Wupper](https://gitlab.nikhef.nl/franss/wupper)) and as such are licensed
 under:
 
