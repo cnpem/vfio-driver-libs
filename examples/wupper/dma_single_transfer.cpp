@@ -3,6 +3,7 @@
 #include <sys/mman.h>
 #include <chrono>
 #include <iostream>
+#include <stdio.h>
 
 #define MAX_TRANSFER 2084065280UL
 int32_t read_region(void *region, uint64_t offset, uint64_t length);
@@ -10,10 +11,14 @@ int32_t read_region(void *region, uint64_t offset, uint64_t length);
 int main(int argc, char **argv)
 {
     try {
-        if (argc != 4)
+        if (argc < 4 || argc > 5)
             throw std::runtime_error(
                 "Expected arguments: <Device DBDF> <IOMMU group ID> "
-                "<Transfer size in number of pages>");
+                "<Transfer size in number of pages> "
+                "<OPTIONAL file name>\n"
+                "If <file name> is not passed, the data transfered is just "
+                "printed to stdout\nIf it is passed, it will also be saved to "
+                "a file with the name");
 
         // Initialize device interface
         Wupper xupp3r = Wupper(argv[1], std::stoi(argv[2]));
@@ -48,6 +53,12 @@ int main(int argc, char **argv)
 
         // Read transfered data
         read_region((void *)buffer.vaddr, 0, buffer.size + 0x10);
+
+        // File saving
+        if (argc == 5) {
+            FILE* data_save = fopen(argv[4], "w");
+            std::fwrite((const void*)buffer.vaddr, sizeof(char), buffer.size, data_save);
+        }
     } catch (std::runtime_error &e) {
         std::perror(e.what());
         exit(1);
