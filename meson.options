@@ -1,0 +1,2 @@
+option('examples', type : 'boolean', value : false,
+  description : 'Enable or disable build of example applications')
