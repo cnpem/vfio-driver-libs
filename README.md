@@ -44,24 +44,39 @@ permanently in `/etc/security/limits.conf` or `/etc/security/limits.d/`.
 
 ## Usage
 
-The example applications come with a Meson build system.
+This project comes with a Meson build system.
 
-On the top level, you will find a `meson.build` file. To build the applications
-run the following commands:
+On the top level, you will find a `meson.build` file. To build the library:
 
 - Set up the build directory with arbitrary name
    ```
    $ meson setup <builddir>
    ```
 
-- Build the example applications
+- Build the library
    ```
    $ meson compile -C <builddir>
    ```
 
-The application executables are built inside `<builddir>`.
+### Example applications
 
-### Wupper module
+Inside `examples/` you find example applications to test basic operations of the
+device modules, divided in subdirectories by device. Their build is optional and
+must be configured before building the library.
+
+- To enable the build of the examples
+   ```
+   $ meson configure <builddir> -Dexamples=true
+   ```
+
+- To disable the build of the examples
+   ```
+   $ meson configure <builddir> -Dexamples=false
+   ```
+
+By default, their build is disabled.
+
+#### Wupper module
 
 In the following examples, "DBDF" stands for "Domain:Bus:Device:Function" and it
 refers to the notation used to describe PCI devices. On Linux, use the following
